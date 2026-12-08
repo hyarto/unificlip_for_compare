@@ -1,0 +1,221 @@
+qnn-net-run pid:183260
+     0.3ms [  INFO ] qnn-net-run build version: v2.36.0.250627101419_123260
+qnn-net-run build version: v2.36.0.250627101419_123260
+qnn-net-run log level is : QNN_LOG_LEVEL_INFO
+qnn-net-run I 183260 183260 BufferAllocator.cpp:100] Using DMA-BUF heap named: system
+     7.2ms [  INFO ] Inferences will run in sync mode
+Processing inference input(s):
+pixel_values -> img_cat.f32
+pixel_values -> img_cat.f32
+pixel_values -> img_cat.f32
+pixel_values -> img_cat.f32
+pixel_values -> img_cat.f32
+pixel_values -> img_cat.f32
+pixel_values -> img_cat.f32
+pixel_values -> img_cat.f32
+pixel_values -> img_cat.f32
+pixel_values -> img_cat.f32
+pixel_values -> img_cat.f32
+pixel_values -> img_cat.f32
+pixel_values -> img_cat.f32
+pixel_values -> img_cat.f32
+pixel_values -> img_cat.f32
+pixel_values -> img_cat.f32
+pixel_values -> img_cat.f32
+pixel_values -> img_cat.f32
+pixel_values -> img_cat.f32
+pixel_values -> img_cat.f32
+     7.9ms [  INFO ] Initializing logging in the backend. Callback: [0x5563bcbb80], Log Level: [3]
+     7.9ms [  INFO ]  <I> QnnLog_create started.
+
+     8.0ms [  INFO ]  <I> QnnLog_create exit.
+
+     8.0ms [  INFO ] No BackendExtensions lib provided;initializing NetRunBackend Interface
+     8.0ms [  INFO ] Backend     build version: v2.52.0.261104115025
+     0.0ms [  INFO ] Creating backend with QnnGraphTransformerAdapter
+     8.0ms [  INFO ]  <I> QnnBackend_create started. backend = 0x7bf5ba88
+
+     8.1ms [  INFO ]  <I> QnnBackend_create done successfully. backend = 0x7bf5ba88
+
+     0.1ms [  INFO ] QnnGraphTransformer createBackend done, status = 0x0
+     8.1ms [  INFO ]  <I> QnnDevice_create started
+
+     9.5ms [  INFO ]  <I> No scheduler was created for deviceId=0 coreId=0 pdId=0
+
+/local/mnt/workspace/mlg_user_admin/QAIRT/SRC/SNPE_SRC/avante-tools/prebuilt/dsp/hexagon-sdk-5.5.5/ipc/fastrpc/rpcmem/src/rpcmem_android.c:38:dummy call to rpcmem_init, rpcmem APIs will be used from libxdsprpc
+   144.5ms [  INFO ]  <I> QnnDevice_create done. device = 0x1. status 0x0
+
+   144.6ms [  INFO ] Creating context from binary file: /data/local/tmp/unifyclip/SmartDetect_encoder.bin
+Creating context from binary file: /data/local/tmp/unifyclip/SmartDetect_encoder.bin
+   144.7ms [  INFO ] Loading context from cached bin file
+   144.8ms [WARNING] Profile Logger with name = defaultKey doesn't exist! Returning nullptr
+   611.8ms [  INFO ]  <I> QnnContext_createFromBinary started. backend = 0x1, device = 0x1
+
+   611.9ms [WARNING]  <W> No op packages found for architecture 75; falling back to no-arch fail-guard bucket
+
+   612.6ms [WARNING]  <W> m_CFBCallbackInfoObj is not initialized, return emptyList
+
+   612.6ms [WARNING]  <W> m_CFBCallbackInfoObj is not initialized, return emptyList
+
+   652.7ms [WARNING]  <W> setInferenceBufferForHtpExtensionSkel: not supported for DeviceId 0 coreId 0 pdId 0
+
+   652.7ms [WARNING]  <W> setInferenceBufferForHtpExtensionSkel not supported on this platform
+
+   740.1ms [  INFO ]  <I> Number of existing contexts: 1, graphs: 1
+
+   740.1ms [  INFO ]  <I> QnnContext_createFromBinary done successfully. context = 0x1
+
+   740.5ms [  INFO ]  <I> QnnGraph_retrieve started. context = 0x1
+
+   740.5ms [  INFO ]  <I> Number of existing contexts: 1, graphs: 1
+
+   740.5ms [  INFO ]  <I> QnnGraph_retrieve done. status 0x0
+
+   857.6ms [  INFO ] Executing Graphs
+Executing Graphs
+   857.7ms [WARNING] Profile Logger with name = defaultKey doesn't exist! Returning nullptr
+   858.2ms [  INFO ]  <I> QnnGraph_execute started. graph = 0x1
+
+  1039.2ms [  INFO ]  <I> QnnGraph_execute done. status 0x0
+
+  1039.3ms [  INFO ] Making the directory: ob_v/Result_0
+  1039.3ms [  INFO ] FileName: output.raw
+  1040.3ms [  INFO ]  <I> QnnGraph_execute started. graph = 0x1
+
+  1220.0ms [  INFO ]  <I> QnnGraph_execute done. status 0x0
+
+  1220.0ms [  INFO ] Making the directory: ob_v/Result_1
+  1220.0ms [  INFO ] FileName: output.raw
+  1221.3ms [  INFO ]  <I> QnnGraph_execute started. graph = 0x1
+
+  1401.2ms [  INFO ]  <I> QnnGraph_execute done. status 0x0
+
+  1401.2ms [  INFO ] Making the directory: ob_v/Result_2
+  1401.2ms [  INFO ] FileName: output.raw
+  1402.8ms [  INFO ]  <I> QnnGraph_execute started. graph = 0x1
+
+  1581.7ms [  INFO ]  <I> QnnGraph_execute done. status 0x0
+
+  1581.7ms [  INFO ] Making the directory: ob_v/Result_3
+  1581.7ms [  INFO ] FileName: output.raw
+  1583.7ms [  INFO ]  <I> QnnGraph_execute started. graph = 0x1
+
+  1763.6ms [  INFO ]  <I> QnnGraph_execute done. status 0x0
+
+  1763.7ms [  INFO ] Making the directory: ob_v/Result_4
+  1763.7ms [  INFO ] FileName: output.raw
+  1765.6ms [  INFO ]  <I> QnnGraph_execute started. graph = 0x1
+
+  1944.4ms [  INFO ]  <I> QnnGraph_execute done. status 0x0
+
+  1944.5ms [  INFO ] Making the directory: ob_v/Result_5
+  1944.5ms [  INFO ] FileName: output.raw
+  1946.3ms [  INFO ]  <I> QnnGraph_execute started. graph = 0x1
+
+  2126.0ms [  INFO ]  <I> QnnGraph_execute done. status 0x0
+
+  2126.1ms [  INFO ] Making the directory: ob_v/Result_6
+  2126.1ms [  INFO ] FileName: output.raw
+  2128.1ms [  INFO ]  <I> QnnGraph_execute started. graph = 0x1
+
+  2307.1ms [  INFO ]  <I> QnnGraph_execute done. status 0x0
+
+  2307.1ms [  INFO ] Making the directory: ob_v/Result_7
+  2307.1ms [  INFO ] FileName: output.raw
+  2308.9ms [  INFO ]  <I> QnnGraph_execute started. graph = 0x1
+
+  2488.6ms [  INFO ]  <I> QnnGraph_execute done. status 0x0
+
+  2488.6ms [  INFO ] Making the directory: ob_v/Result_8
+  2488.6ms [  INFO ] FileName: output.raw
+  2490.5ms [  INFO ]  <I> QnnGraph_execute started. graph = 0x1
+
+  2669.6ms [  INFO ]  <I> QnnGraph_execute done. status 0x0
+
+  2669.6ms [  INFO ] Making the directory: ob_v/Result_9
+  2669.6ms [  INFO ] FileName: output.raw
+  2671.5ms [  INFO ]  <I> QnnGraph_execute started. graph = 0x1
+
+  2851.3ms [  INFO ]  <I> QnnGraph_execute done. status 0x0
+
+  2851.3ms [  INFO ] Making the directory: ob_v/Result_10
+  2851.3ms [  INFO ] FileName: output.raw
+  2853.2ms [  INFO ]  <I> QnnGraph_execute started. graph = 0x1
+
+  3032.2ms [  INFO ]  <I> QnnGraph_execute done. status 0x0
+
+  3032.3ms [  INFO ] Making the directory: ob_v/Result_11
+  3032.3ms [  INFO ] FileName: output.raw
+  3035.0ms [  INFO ]  <I> QnnGraph_execute started. graph = 0x1
+
+  3214.0ms [  INFO ]  <I> QnnGraph_execute done. status 0x0
+
+  3214.1ms [  INFO ] Making the directory: ob_v/Result_12
+  3214.1ms [  INFO ] FileName: output.raw
+  3216.8ms [  INFO ]  <I> QnnGraph_execute started. graph = 0x1
+
+  3395.8ms [  INFO ]  <I> QnnGraph_execute done. status 0x0
+
+  3396.0ms [  INFO ] Making the directory: ob_v/Result_13
+  3396.0ms [  INFO ] FileName: output.raw
+  3398.4ms [  INFO ]  <I> QnnGraph_execute started. graph = 0x1
+
+  3578.0ms [  INFO ]  <I> QnnGraph_execute done. status 0x0
+
+  3578.1ms [  INFO ] Making the directory: ob_v/Result_14
+  3578.1ms [  INFO ] FileName: output.raw
+  3581.1ms [  INFO ]  <I> QnnGraph_execute started. graph = 0x1
+
+  3760.6ms [  INFO ]  <I> QnnGraph_execute done. status 0x0
+
+  3760.7ms [  INFO ] Making the directory: ob_v/Result_15
+  3760.7ms [  INFO ] FileName: output.raw
+  3763.3ms [  INFO ]  <I> QnnGraph_execute started. graph = 0x1
+
+  3942.5ms [  INFO ]  <I> QnnGraph_execute done. status 0x0
+
+  3942.5ms [  INFO ] Making the directory: ob_v/Result_16
+  3942.5ms [  INFO ] FileName: output.raw
+  3944.3ms [  INFO ]  <I> QnnGraph_execute started. graph = 0x1
+
+  4123.2ms [  INFO ]  <I> QnnGraph_execute done. status 0x0
+
+  4123.3ms [  INFO ] Making the directory: ob_v/Result_17
+  4123.4ms [  INFO ] FileName: output.raw
+  4125.2ms [  INFO ]  <I> QnnGraph_execute started. graph = 0x1
+
+  4304.2ms [  INFO ]  <I> QnnGraph_execute done. status 0x0
+
+  4304.2ms [  INFO ] Making the directory: ob_v/Result_18
+  4304.2ms [  INFO ] FileName: output.raw
+  4305.9ms [  INFO ]  <I> QnnGraph_execute started. graph = 0x1
+
+  4485.0ms [  INFO ]  <I> QnnGraph_execute done. status 0x0
+
+  4485.0ms [  INFO ] Making the directory: ob_v/Result_19
+  4485.0ms [  INFO ] FileName: output.raw
+  4487.6ms [  INFO ] Executed Graph
+Finished Executing Graphs
+  4488.2ms [  INFO ] Freeing graphsInfo
+  4488.2ms [WARNING] Profile Logger with name = defaultKey doesn't exist! Returning nullptr
+  4480.3ms [  INFO ] Free context with QnnGraphTransformerAdapter
+  4480.3ms [  INFO ] QnnGraphTransformer context freed successfully
+  4488.3ms [  INFO ]  <I> QnnContext_free started. context = 0x1
+
+  4494.0ms [WARNING]  <W> m_CFBCallbackInfoObj is not initialized, return emptyList
+
+  4514.9ms [  INFO ]  <I> Number of existing contexts: 0, graphs: 0
+
+  4515.0ms [  INFO ]  <I> QnnContext_free done successfully.
+
+  4516.3ms [  INFO ]  <I> QnnDevice_free started. device = 0x1
+
+  4516.7ms [  INFO ]  <I> Exiting thread
+
+/local/mnt/workspace/mlg_user_admin/QAIRT/SRC/SNPE_SRC/avante-tools/prebuilt/dsp/hexagon-sdk-5.5.5/ipc/fastrpc/rpcmem/src/rpcmem_android.c:42:dummy call to rpcmem_deinit, rpcmem APIs will be used from libxdsprpc
+  4558.4ms [  INFO ]  <I> QnnDevice_free done. status 0x0
+
+  4558.4ms [WARNING] Profile Logger with name = defaultKey doesn't exist!
+  4550.5ms [  INFO ] Free backend with QnnGraphTransformerAdapter
+  4558.5ms [  INFO ]  <I> QnnBackend_free started. backend = 0x1
+

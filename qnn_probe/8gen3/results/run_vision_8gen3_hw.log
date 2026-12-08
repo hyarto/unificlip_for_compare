@@ -1,0 +1,105 @@
+qnn-net-run pid:183059
+     0.3ms [  INFO ] qnn-net-run build version: v2.36.0.250627101419_123260
+qnn-net-run build version: v2.36.0.250627101419_123260
+qnn-net-run log level is : QNN_LOG_LEVEL_INFO
+qnn-net-run I 183059 183059 BufferAllocator.cpp:100] Using DMA-BUF heap named: system
+     7.3ms [  INFO ] Inferences will run in sync mode
+Processing inference input(s):
+pixel_values -> img_cat.f32
+pixel_values -> img_dog.f32
+pixel_values -> img_car.f32
+     7.5ms [  INFO ] Initializing logging in the backend. Callback: [0x556ecfbb80], Log Level: [3]
+     7.6ms [  INFO ]  <I> QnnLog_create started.
+
+     7.6ms [  INFO ]  <I> QnnLog_create exit.
+
+     7.6ms [  INFO ] No BackendExtensions lib provided;initializing NetRunBackend Interface
+     7.6ms [  INFO ] Backend     build version: v2.52.0.261104115025
+     0.0ms [  INFO ] Creating backend with QnnGraphTransformerAdapter
+     7.6ms [  INFO ]  <I> QnnBackend_create started. backend = 0xac13baf8
+
+     7.7ms [  INFO ]  <I> QnnBackend_create done successfully. backend = 0xac13baf8
+
+     0.1ms [  INFO ] QnnGraphTransformer createBackend done, status = 0x0
+     7.7ms [  INFO ]  <I> QnnDevice_create started
+
+     9.1ms [  INFO ]  <I> No scheduler was created for deviceId=0 coreId=0 pdId=0
+
+/local/mnt/workspace/mlg_user_admin/QAIRT/SRC/SNPE_SRC/avante-tools/prebuilt/dsp/hexagon-sdk-5.5.5/ipc/fastrpc/rpcmem/src/rpcmem_android.c:38:dummy call to rpcmem_init, rpcmem APIs will be used from libxdsprpc
+   154.4ms [  INFO ]  <I> QnnDevice_create done. device = 0x1. status 0x0
+
+   154.6ms [  INFO ] Creating context from binary file: /data/local/tmp/unifyclip/SmartDetect_encoder.bin
+Creating context from binary file: /data/local/tmp/unifyclip/SmartDetect_encoder.bin
+   154.8ms [  INFO ] Loading context from cached bin file
+   154.9ms [WARNING] Profile Logger with name = defaultKey doesn't exist! Returning nullptr
+   882.8ms [  INFO ]  <I> QnnContext_createFromBinary started. backend = 0x1, device = 0x1
+
+   882.9ms [WARNING]  <W> No op packages found for architecture 75; falling back to no-arch fail-guard bucket
+
+   883.6ms [WARNING]  <W> m_CFBCallbackInfoObj is not initialized, return emptyList
+
+   883.6ms [WARNING]  <W> m_CFBCallbackInfoObj is not initialized, return emptyList
+
+   923.5ms [WARNING]  <W> setInferenceBufferForHtpExtensionSkel: not supported for DeviceId 0 coreId 0 pdId 0
+
+   923.5ms [WARNING]  <W> setInferenceBufferForHtpExtensionSkel not supported on this platform
+
+  1010.7ms [  INFO ]  <I> Number of existing contexts: 1, graphs: 1
+
+  1010.7ms [  INFO ]  <I> QnnContext_createFromBinary done successfully. context = 0x1
+
+  1011.4ms [  INFO ]  <I> QnnGraph_retrieve started. context = 0x1
+
+  1011.4ms [  INFO ]  <I> Number of existing contexts: 1, graphs: 1
+
+  1011.4ms [  INFO ]  <I> QnnGraph_retrieve done. status 0x0
+
+  1138.0ms [  INFO ] Executing Graphs
+Executing Graphs
+  1138.0ms [WARNING] Profile Logger with name = defaultKey doesn't exist! Returning nullptr
+  1143.0ms [  INFO ]  <I> QnnGraph_execute started. graph = 0x1
+
+  1324.1ms [  INFO ]  <I> QnnGraph_execute done. status 0x0
+
+  1324.2ms [  INFO ] Making the directory: out_vis/Result_0
+  1324.2ms [  INFO ] FileName: output.raw
+  1332.3ms [  INFO ]  <I> QnnGraph_execute started. graph = 0x1
+
+  1512.4ms [  INFO ]  <I> QnnGraph_execute done. status 0x0
+
+  1512.5ms [  INFO ] Making the directory: out_vis/Result_1
+  1512.5ms [  INFO ] FileName: output.raw
+  1520.7ms [  INFO ]  <I> QnnGraph_execute started. graph = 0x1
+
+  1700.9ms [  INFO ]  <I> QnnGraph_execute done. status 0x0
+
+  1701.0ms [  INFO ] Making the directory: out_vis/Result_2
+  1701.0ms [  INFO ] FileName: output.raw
+  1702.8ms [  INFO ] Executed Graph
+Finished Executing Graphs
+  1703.5ms [  INFO ] Freeing graphsInfo
+  1703.5ms [WARNING] Profile Logger with name = defaultKey doesn't exist! Returning nullptr
+  1695.9ms [  INFO ] Free context with QnnGraphTransformerAdapter
+  1695.9ms [  INFO ] QnnGraphTransformer context freed successfully
+  1703.5ms [  INFO ]  <I> QnnContext_free started. context = 0x1
+
+  1709.6ms [WARNING]  <W> m_CFBCallbackInfoObj is not initialized, return emptyList
+
+  1730.1ms [  INFO ]  <I> Number of existing contexts: 0, graphs: 0
+
+  1730.1ms [  INFO ]  <I> QnnContext_free done successfully.
+
+  1731.1ms [  INFO ]  <I> QnnDevice_free started. device = 0x1
+
+  1731.2ms [  INFO ]  <I> Exiting thread
+
+/local/mnt/workspace/mlg_user_admin/QAIRT/SRC/SNPE_SRC/avante-tools/prebuilt/dsp/hexagon-sdk-5.5.5/ipc/fastrpc/rpcmem/src/rpcmem_android.c:42:dummy call to rpcmem_deinit, rpcmem APIs will be used from libxdsprpc
+  1768.0ms [  INFO ]  <I> QnnDevice_free done. status 0x0
+
+  1768.0ms [WARNING] Profile Logger with name = defaultKey doesn't exist!
+  1760.5ms [  INFO ] Free backend with QnnGraphTransformerAdapter
+  1768.1ms [  INFO ]  <I> QnnBackend_free started. backend = 0x1
+
+real	0m 1.78s
+user	0m 0.05s
+sys	0m 0.88s

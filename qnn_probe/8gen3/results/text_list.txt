@@ -1,0 +1,3 @@
+input_ids:=ids_cat.raw attention_mask:=mask_cat.raw
+input_ids:=ids_dog.raw attention_mask:=mask_dog.raw
+input_ids:=ids_car.raw attention_mask:=mask_car.raw
