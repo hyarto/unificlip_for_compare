@@ -7,7 +7,7 @@
 
 | 项目 | 结果 |
 |---|---|
-| `QnnContext_createFromBinary` | 成功(vision 约 0.13 s,text 约 0.02 s;不含设备初始化) |
+| `QnnContext_createFromBinary` | 成功(vision 约 0.13 s,text 约 0.04 s;不含设备初始化) |
 | `QnnGraph_execute` | status 0x0 |
 | 文本编码器稳态延迟(50 次) | **约 22 ms** / 次(x86 模拟器 ≈ 21 s) |
 | 视觉编码器稳态延迟(20 次) | **约 179 ms** / 次(x86 模拟器 ≈ 300 s) |
