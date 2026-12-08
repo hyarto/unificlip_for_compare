@@ -1,0 +1,6 @@
+cosine similarity (rows=images, cols=captions)
+          oto of a cat  oto of a dog  oto of a car
+cat             0.3150        0.1994        0.1374
+dog             0.1984        0.2971        0.1614
+car             0.1053        0.1071        0.2556
+top-1 matches the intended caption for every image: True

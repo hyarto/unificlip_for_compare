@@ -1,0 +1,33 @@
+[qnn:2]  <W> Initializing HtpProvider
+[qnn:1]  <E> Backend does not support QnnContext_validateBinary
+[qnn:1]  <E> Failed to validate context binary with err 1000
+[qnn:2]  <W> No op packages found for architecture 68; falling back to no-arch fail-guard bucket
+[qnn:2]  <W> m_CFBCallbackInfoObj is not initialized, return emptyList
+[qnn:2] graph.cc:3889:WARNING:Pickle and software version mismatch v2.38.0.250901140452_125126.c5e8306736 vs v2.52.0.261104115025.
+[file] /tmp/w/TextEncoder.bin  250916864 bytes
+[system] /tmp/w/ortq/onnxruntime_qnn/libQnnSystem.so  systemApi 1.16.0
+[binary] BinaryInfo version=3
+  backendId   = 6
+  buildId     = v2.38.0.250901140452_125126
+  coreApi    = 2.28.1
+  backendApi = 5.38.0
+  socVersion  = 
+  ctxBlob    = 3.3.3
+  socModel(enum) = 0   contextBlobSize=250912768  numContextTensors=0
+  HTP context metadata: version=1 dspArch=73
+  graph[0] name=textual_fix_shape (graphInfo v3) inputs=2 outputs=1
+    in  name=input_ids dtype=INT_32 dims=[1,77] quant_enc=2147483647 scale=1 offset=0
+    in  name=attention_mask dtype=INT_32 dims=[1,77] quant_enc=2147483647 scale=1 offset=0
+    out name=output dtype=FLOAT_32 dims=[1,768] quant_enc=2147483647 scale=1 offset=0
+ # LIBNATIVE: No alternate configuration present in libnative_tls.conf or from LIBNATIVE_CONFIG environment variable - using default thread-local behavior.
+[backend] /tmp/w/ortq/onnxruntime_qnn/libQnnHtp.so  id=6 name=HTP_QTI_AISW coreApi=2.41.0 backendApi=5.52.0
+[backend] backendCreate OK
+[device] deviceCreate OK
+[device] hwDevice[0] id=0 numCores=1  HTP arch enum=68  socModel=30  vtcm=4 MB
+[validate] QnnContext_validateBinary -> 0x3e8 (1000) NOT ACCEPTED (see QNN_CONTEXT_ERROR_* in QnnContext.h)
+[context] contextCreateFromBinary OK  (162.1 ms)
+[graph] graphRetrieve OK (textual_fix_shape)
+[out] sample=0 output n=768 L2=17.71381 min=-9.46875 max=9.51563 nonfinite=0 first8: 0.4724 -0.5361 0.0011 0.4958 -0.2206 -0.4683 -0.3096 -0.1172
+[out] sample=1 output n=768 L2=17.08785 min=-8.65625 max=8.70313 nonfinite=0 first8: 0.1273 -0.2681 0.2690 0.5518 0.1804 0.0836 -0.5146 -0.3049
+[out] sample=2 output n=768 L2=15.06455 min=-6.69531 max=6.73047 nonfinite=0 first8: -0.2903 -0.7217 -0.0851 0.5977 -0.1622 0.4292 -0.3213 -0.1114
+[exec] graphExecute OK  samples=3  latencies(ms): 21508.02 21246.17 21495.15

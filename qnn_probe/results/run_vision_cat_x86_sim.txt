@@ -1,0 +1,27 @@
+[qnn:2]  <W> Initializing HtpProvider
+[qnn:2]  <W> No op packages found for architecture 68; falling back to no-arch fail-guard bucket
+[qnn:2]  <W> m_CFBCallbackInfoObj is not initialized, return emptyList
+[qnn:2] graph.cc:3889:WARNING:Pickle and software version mismatch v2.38.0.250901140452_125126.c5e8306736 vs v2.52.0.261104115025.
+[file] /tmp/w/SmartDetect_encoder.bin  621445120 bytes
+[system] /tmp/w/ortq/onnxruntime_qnn/libQnnSystem.so  systemApi 1.16.0
+[binary] BinaryInfo version=3
+  backendId   = 6
+  buildId     = v2.38.0.250901140452_125126
+  coreApi    = 2.28.1
+  backendApi = 5.38.0
+  socVersion  = 
+  ctxBlob    = 3.3.3
+  socModel(enum) = 0   contextBlobSize=621441024  numContextTensors=0
+  HTP context metadata: version=1 dspArch=73
+  graph[0] name=ViT_L_Laion_14_fp16 (graphInfo v3) inputs=1 outputs=1
+    in  name=pixel_values dtype=FLOAT_32 dims=[1,224,224,3] quant_enc=2147483647 scale=1 offset=0
+    out name=output dtype=FLOAT_32 dims=[1,768] quant_enc=2147483647 scale=1 offset=0
+ # LIBNATIVE: No alternate configuration present in libnative_tls.conf or from LIBNATIVE_CONFIG environment variable - using default thread-local behavior.
+[backend] /tmp/w/ortq/onnxruntime_qnn/libQnnHtp.so  id=6 name=HTP_QTI_AISW coreApi=2.41.0 backendApi=5.52.0
+[backend] backendCreate OK
+[device] deviceCreate OK
+[context] contextCreateFromBinary OK  (509.3 ms)
+[graph] graphRetrieve OK (ViT_L_Laion_14_fp16)
+[out] sample=0 output n=768 L2=20.02097 min=-10.91406 max=3.43750 nonfinite=0 first8: 0.1077 -1.8135 0.9155 0.4844 -0.0755 -0.0604 -0.4109 -0.8384
+[exec] graphExecute OK  samples=1  latencies(ms): 305547.10
+[out] wrote /tmp/w/img_cat.f32 (768 floats)

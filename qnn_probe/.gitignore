@@ -1,0 +1,4 @@
+build/
+*.f32.tmp
+__pycache__/
+scripts/bpe_simple_vocab_16e6.txt.gz

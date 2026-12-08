@@ -1,0 +1,15 @@
+[file] /tmp/w/TextEncoder.bin  250916864 bytes
+[system] /tmp/w/ortq/onnxruntime_qnn/libQnnSystem.so  systemApi 1.16.0
+[binary] BinaryInfo version=3
+  backendId   = 6
+  buildId     = v2.38.0.250901140452_125126
+  coreApi    = 2.28.1
+  backendApi = 5.38.0
+  socVersion  = 
+  ctxBlob    = 3.3.3
+  socModel(enum) = 0   contextBlobSize=250912768  numContextTensors=0
+  HTP context metadata: version=1 dspArch=73
+  graph[0] name=textual_fix_shape (graphInfo v3) inputs=2 outputs=1
+    in  name=input_ids dtype=INT_32 dims=[1,77] quant_enc=2147483647 scale=1 offset=0
+    in  name=attention_mask dtype=INT_32 dims=[1,77] quant_enc=2147483647 scale=1 offset=0
+    out name=output dtype=FLOAT_32 dims=[1,768] quant_enc=2147483647 scale=1 offset=0
