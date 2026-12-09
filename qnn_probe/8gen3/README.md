@@ -65,3 +65,8 @@ export PYTHONPATH=/data/local/tmp/vlproxy/pylibs        # 提供 Pillow
 单次 `qnn-net-run` 可以批量处理多个输入(`--input_list` 多行),脚本已经这样做。
 
 内存:视觉模型约 600 MB,文本约 250 MB 的 context binary;测试时为腾出内存暂停了设备上的 llama-server / vl-proxy,测完已恢复。
+
+
+## HTTP API
+
+设备上的 HTTP 接口(嵌入 / 图文匹配 / 零样本分类)见 [`api/API.md`](api/API.md),服务代码为 `api/server.py`,用 `api/run_api.sh` 启动。
