@@ -1,9 +1,12 @@
 #!/usr/bin/env python3
 """HTTP endpoint for the UniFi CLIP QNN context binaries on a Snapdragon 8 Gen 3 (HTP v75).
 
-Pure standard library + Pillow (same constraints as unifyclip_8gen3.py).  Inference is delegated to
-unifyclip_8gen3.run_graph() (qnn-net-run on the Hexagon NPU).  The NPU is used by one request at a
-time (global lock); HTTP parsing / preprocessing of other requests still runs concurrently.
+Pure standard library + Pillow (same constraints as unifyclip_8gen3.py).  Inference runs on the
+Hexagon NPU through a RESIDENT QNN runtime (unifyclip_resident.py -> native/libunifyclip_qnn.so):
+backend, device and both context binaries are loaded once at start-up and stay loaded, so a request
+only pays for graphExecute().  (UNIFYCLIP_ENGINE=netrun falls back to spawning qnn-net-run per call.)
+The NPU is used by one request at a time (global lock); HTTP parsing / preprocessing of other
+requests still runs concurrently.
 
 Run:   ./run_api.sh            (see README / docs/API.md)
 Env:   UNIFYCLIP_API_HOST   bind address                         (0.0.0.0)
@@ -13,6 +16,9 @@ Env:   UNIFYCLIP_API_HOST   bind address                         (0.0.0.0)
        UNIFYCLIP_MAX_BATCH  max items per request                (32)
        UNIFYCLIP_MAX_BODY   max request body in bytes            (33554432)
        UNIFYCLIP_TEXT_CACHE number of cached text embeddings     (4096)
+       UNIFYCLIP_ENGINE     resident (default) | netrun (legacy, slow)
+       UNIFYCLIP_BURST      1 = NPU performance mode while busy, relaxed when idle (default 1)
+       UNIFYCLIP_IDLE_MS    idle time before the NPU is relaxed         (3000)
 """
 import base64
 import binascii
@@ -31,6 +37,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.dirname(HERE))
 import unifyclip_8gen3 as uc  # noqa: E402
+import unifyclip_resident as ur  # noqa: E402
 
 HOST = os.environ.get("UNIFYCLIP_API_HOST", "0.0.0.0")
 PORT = int(os.environ.get("UNIFYCLIP_API_PORT", "8080"))
@@ -39,6 +46,10 @@ ALLOW_URL = os.environ.get("UNIFYCLIP_ALLOW_URL", "0") == "1"
 MAX_BATCH = int(os.environ.get("UNIFYCLIP_MAX_BATCH", "32"))
 MAX_BODY = int(os.environ.get("UNIFYCLIP_MAX_BODY", str(32 * 1024 * 1024)))
 CACHE_N = int(os.environ.get("UNIFYCLIP_TEXT_CACHE", "4096"))
+ENGINE_MODE = os.environ.get("UNIFYCLIP_ENGINE", "resident")
+BURST = os.environ.get("UNIFYCLIP_BURST", "1") == "1"
+IDLE_MS = int(os.environ.get("UNIFYCLIP_IDLE_MS", "3000"))
+ENGINE = None  # resident engine, created in main()
 LOGIT_SCALE = 100.0  # CLIP's usual exp(logit_scale)
 
 NPU_LOCK = threading.Lock()
@@ -76,8 +87,11 @@ def run_npu(model, samples):
     """Serialised NPU call. Returns embeddings (raw)."""
     with NPU_LOCK:
         try:
-            embs, dt = uc.run_graph(model, samples)
-        except SystemExit as e:  # run_graph calls sys.exit() on failure
+            if ENGINE is not None:
+                embs, dt = ENGINE.run(model, samples)
+            else:
+                embs, dt = uc.run_graph(model, samples)
+        except (SystemExit, ur.EngineError) as e:  # run_graph calls sys.exit() on failure
             raise ApiError(500, "NPU inference failed: %s" % e, "inference_failed")
     STATS["npu_seconds"] += dt
     return embs
@@ -249,11 +263,13 @@ def ep_classify(body, _raw=None):
 
 def ep_health(_b=None, _r=None):
     ok = all(os.path.isfile(os.path.join(uc.MODELS, f)) for f in ("TextEncoder.bin", "SmartDetect_encoder.bin"))
-    return {"status": "ok" if ok else "degraded", "models_present": ok}
+    eng = "resident" if ENGINE is not None else "netrun"
+    return {"status": "ok" if ok else "degraded", "models_present": ok, "engine": eng}
 
 
 def ep_info(_b=None, _r=None):
-    return {"service": "unifyclip-8gen3-api", "backend": "QNN HTP v75 (qnn-net-run)", "dim": uc.DIM,
+    return {"service": "unifyclip-8gen3-api", "backend": "QNN HTP v75 (%s)" % ("resident contexts" if ENGINE is not None else "qnn-net-run per call"),
+            "engine": ENGINE.info() if ENGINE is not None else {"mode": "netrun"}, "dim": uc.DIM,
             "text": {"context_length": uc.CTX, "tokenizer": "openai/CLIP BPE"},
             "image": {"input": "224x224 letterbox, NHWC float32", "mean": uc.MEAN, "std": uc.STD},
             "limits": {"max_batch": MAX_BATCH, "max_body_bytes": MAX_BODY},
@@ -342,6 +358,18 @@ class Handler(BaseHTTPRequestHandler):
 def main():
     ThreadingHTTPServer.daemon_threads = True
     ThreadingHTTPServer.request_queue_size = 64
+    global ENGINE
+    if ENGINE_MODE != "netrun":
+        t0 = time.time()
+        ENGINE = ur.Engine(uc.MODELS, uc.QNN_LIB, uc.QNN_SKEL, burst=BURST, idle_ms=IDLE_MS)
+        sys.stderr.write("resident QNN engine ready in %.1fs: %s\n" % (time.time() - t0, json.dumps(ENGINE.info())))
+        # warm-up: first graphExecute pays one-off HTP setup costs
+        ENGINE.run("TextEncoder.bin", [{"input_ids": struct.pack("<%di" % uc.CTX, *([49406, 320, 1125, 49407] + [0] * (uc.CTX - 4))),
+                                        "attention_mask": struct.pack("<%di" % uc.CTX, *([1] * 4 + [0] * (uc.CTX - 4)))}])
+        ENGINE.run("SmartDetect_encoder.bin", [{"pixel_values": bytes(224 * 224 * 3 * 4)}])
+        uc.FAST_NORM = ENGINE.normalize_rgb
+        ENGINE.calls = 0
+        ENGINE.exec_ms_total = 0.0
     srv = ThreadingHTTPServer((HOST, PORT), Handler)
     tokenizer()  # warm up
     sys.stderr.write("unifyclip API listening on %s:%d (auth=%s)\n" % (HOST, PORT, "on" if API_KEY else "off"))

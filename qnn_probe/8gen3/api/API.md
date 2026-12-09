@@ -1,38 +1,83 @@
-# UniFi CLIP · 8 Gen 3 NPU HTTP API
+# UniFi CLIP · 8 Gen 3 NPU HTTP API(QNN 常驻版)
 
 把 `TextEncoder.bin` / `SmartDetect_encoder.bin` 两个 QNN context binary 在骁龙 8 Gen 3(HTP v75)上的推理封装成 HTTP 接口。
-`server.py` 只依赖 Python 标准库 + Pillow,推理由 [`../unifyclip_8gen3.py`](../unifyclip_8gen3.py) 调用设备自带的 `qnn-net-run`(QAIRT 2.52)完成。
+
+**QNN 常驻**:服务启动时一次性完成 `backendCreate → deviceCreate → contextCreateFromBinary → graphRetrieve`,
+两个 context 一直留在 NPU 上;每个请求只做 `QnnGraph_execute`,不再像旧版那样每次拉起 `qnn-net-run` 重新加载 context(视觉 context 约 600 MB)。
+实现见 [`../native/unifyclip_qnn.cpp`](../native/unifyclip_qnn.cpp)(C++,编成 `libunifyclip_qnn.so`)和 [`../unifyclip_resident.py`](../unifyclip_resident.py)(ctypes 封装);
+HTTP 层 `server.py` 只依赖 Python 标准库 + Pillow。
 
 - 嵌入维度 **768**(图像、文本在同一空间,可直接算余弦相似度)
-- 同一时刻只有一个请求占用 NPU(全局锁),其余请求排队;JSON 解析、图片预处理仍可并行
+- 同一时刻只有一个请求占用 NPU(全局锁),其余请求排队;JSON 解析、图片解码/预处理仍可并行
 - 文本嵌入带 LRU 缓存(默认 4096 条),相同文本不会再跑 NPU
-- 实测延迟(真机,包含每次 `qnn-net-run` 加载 context):文本约 0.7–1 s/次,图像约 1–1.2 s/次;一个请求里多条会合并成一次 `qnn-net-run`,批量更划算
+- NPU **burst 模式**:有请求时 HTP 进入 performance/turbo(DCVS v3 + RPC polling),空闲 3 s 后自动回落省电,常驻不会一直高频
+- 监听 `0.0.0.0`,不限制来源 IP(默认无鉴权,仅限内网/Tailscale 使用)
+- 实测延迟(设备本机回环,8 Gen 3,服务端处理耗时):
 
-## 启动
+| 操作 | 旧版(每次 `qnn-net-run`) | 常驻版 |
+|---|---|---|
+| 单条文本(未命中缓存) | 0.7 – 1 s | **≈ 5 ms** |
+| 3 条文本一批 | ≈ 0.8 s | **≈ 23 ms** |
+| 单张图片(含 JPEG 解码 + 预处理) | 1 – 1.2 s | **≈ 70 – 120 ms**(NPU 纯执行约 25 ms) |
+| 3 张图片一批 | ≈ 1.5 s | **≈ 210 ms** |
+| `/v1/classify`(3 图 × 3 标签) | ≈ 3 s | **≈ 215 ms** |
+| 服务启动(加载两个 context) | – | **< 1 s** |
+
+  经 Tailscale 远程访问时,总耗时主要取决于网络(传图片的上行带宽),请尽量传缩小后的 JPEG。
+  常驻版嵌入与 `qnn-net-run` 结果逐位一致(与仓库里 `results/*.f32` 参考向量余弦相似度 = 1.000000)。
+
+## 启动 / 运维
+
+设备(root)上,服务已经以 systemd 服务方式安装并开机自启、崩溃自动重启:
 
 ```bash
-# 设备上(root)
-cd /data/local/tmp/unifyclip/8gen3/api
-nohup setsid ./run_api.sh > api.log 2>&1 < /dev/null &
+systemctl status unifyclip-api         # 状态
+systemctl restart unifyclip-api        # 重启
+tail -f /data/local/tmp/unifyclip/8gen3/api/api.log
 curl http://127.0.0.1:8080/health
 ```
 
-`run_api.sh` 的默认路径与 `run_8gen3.sh` 相同,可用环境变量覆盖:
+首次部署 / 重新安装:
+
+```bash
+cd /data/local/tmp/unifyclip/8gen3
+./service.sh install      # 写入 /etc/systemd/system/unifyclip-api.service 并 enable --now
+./service.sh uninstall    # 卸载
+# 不用 systemd 的话:
+./service.sh start|stop|restart|status|logs
+# 或前台调试:  ./api/run_api.sh
+```
+
+`run_api.sh` 会在启动 python **之前**设置 `LD_LIBRARY_PATH` / `ADSP_LIBRARY_PATH`(常驻引擎在进程内 `dlopen` HTP 后端,必须提前设好)。可用环境变量覆盖:
 
 | 变量 | 默认 | 说明 |
 |---|---|---|
-| `UNIFYCLIP_API_HOST` / `UNIFYCLIP_API_PORT` | `0.0.0.0` / `8080` | 监听地址 |
+| `UNIFYCLIP_API_HOST` / `UNIFYCLIP_API_PORT` | `0.0.0.0` / `8080` | 监听地址(不限 IP) |
 | `UNIFYCLIP_API_KEY` | 空(不鉴权) | 设置后除 `/health` 外都需要密钥 |
+| `UNIFYCLIP_ENGINE` | `resident` | `netrun` = 回退到旧的每次 `qnn-net-run`(很慢,仅调试对比用) |
+| `UNIFYCLIP_BURST` | `1` | NPU 忙时 performance 模式、空闲回落;`0` 关闭 |
+| `UNIFYCLIP_IDLE_MS` | `3000` | 空闲多久后 NPU 回落 |
 | `UNIFYCLIP_ALLOW_URL` | `0` | `1` 时允许 `{"url": "http(s)://..."}` 作为图片输入(有 SSRF 风险,默认关) |
 | `UNIFYCLIP_MAX_BATCH` | `32` | 单次请求最多的文本/图片条数 |
 | `UNIFYCLIP_MAX_BODY` | `33554432` | 请求体上限(字节) |
 | `UNIFYCLIP_TEXT_CACHE` | `4096` | 文本嵌入缓存条数 |
-| `UNIFYCLIP_MODELS` / `QNN_LIB_DIR` / `QNN_SKEL_DIR` / `PYTHONPATH` | 见 `run_api.sh` | 模型、QNN 库、Pillow 位置 |
+| `UNIFYCLIP_NATIVE_LIB` | `../native/libunifyclip_qnn.so` | 原生库路径 |
+| `UNIFYCLIP_MODELS` / `QNN_LIB_DIR` / `QNN_SKEL_DIR` / `PYTHONPATH` | 见 `run_api.sh` | 模型、QNN 库(QAIRT 2.52 `libQnnHtp.so` + `libQnnSystem.so` + V75 stub/skel)、Pillow 位置 |
 
-停止:`kill $(ps | grep '[s]erver.py' | awk '{print $1}')`(设备是 BusyBox,`ps` 无 `aux`)。
+内存:两个 context 常驻约 0.9 GB(设备共 7 GB);若同机还跑着 llama-server 等大模型导致内存吃紧,可先停掉它们。
 
-> 本服务没有 TLS。生产环境建议只在内网 / Tailscale 上暴露,并设置 `UNIFYCLIP_API_KEY`。
+> 本服务没有 TLS、默认没有鉴权。请只在内网 / Tailscale 上暴露,需要时设置 `UNIFYCLIP_API_KEY`。
 > 当前测试设备在 Tailscale 内的地址为 `http://100.66.243.44:8080`(仅 tailnet 内可达)。
+
+### 重新编译原生库(一般不需要,仓库里带了编好的 aarch64 `.so`)
+
+```bash
+# x86 Linux 交叉编译:apt install g++-aarch64-linux-gnu
+# 头文件:QAIRT SDK 的 include/QNN,或 Qualcomm 官方仓库 github.com/qualcomm/geniex-qairt-plugin/qnn-api/include
+QNN_INCLUDE=/path/to/include ./native/build_native.sh
+```
+
+`.so` 静态链接 libstdc++/libgcc,只依赖设备自带 glibc ≥ 2.35(源码里提供了 `arc4random` 的私有实现,避免引用 glibc 2.36 符号)。
 
 ## 鉴权
 
@@ -50,7 +95,7 @@ curl http://127.0.0.1:8080/health
 ## 接口
 
 ### `GET /health`
-免鉴权,检查模型文件是否存在。→ `{"status":"ok","models_present":true}`
+免鉴权,检查模型文件是否存在。→ `{"status":"ok","models_present":true,"engine":"resident"}`
 
 ### `GET /v1/info`
 服务信息、限制、统计(请求数、NPU 累计秒数、缓存命中数等)。
@@ -162,7 +207,7 @@ const r = await fetch("http://100.66.243.44:8080/v1/embeddings/text", {
 const {data} = await r.json();   // data[0].embedding -> 768 floats
 ```
 
-## 实测结果(真机 8 Gen 3,经 Tailscale 调用)
+## 实测结果(真机 8 Gen 3)
 
 猫/狗/汽车三张图 × `a photo of a cat/dog/car`,与 x86 模拟器结果一致:
 
@@ -174,7 +219,10 @@ const {data} = await r.json();   // data[0].embedding -> 768 floats
 
 ## 限制 / 注意
 
-- 每次推理都由 `qnn-net-run` 重新加载 context(约 0.5–1 s),所以单条请求延迟不是纯 NPU 时间(文本约 22 ms、视觉约 179 ms)。要降到纯推理延迟,需要把 QNN C API 常驻封装(如 `qnn_probe/src` 的 C++ 加载器 + 常驻进程),本服务未做。
+- 已做 QNN 常驻:延迟 = 解码/预处理(Pillow,在 CPU 上)+ 纯 `graphExecute`。单图纯 NPU 执行约 25 ms,其余主要是大图 JPEG 解码与缩放;客户端先把图缩小到 ≈ 640px 再传,可以明显降低总耗时和上行流量。
+- 一次请求里的多条文本/图片在 NPU 上是逐条执行(图的 batch 维为 1),NPU 由全局锁串行使用。
 - 预处理(letterbox 居中、填 0)与 attention_mask(到第一个 EOT 为 1)沿用此前的假设,固件并无文档。
-- 没有 TLS、没有限流;只做了简单密钥鉴权。进程崩溃/设备重启后需要手动重启(`run_api.sh`)。
-- Android 设备若休眠,NPU 请求可能变慢;测试时可 `svc power stayon true`。
+- 没有 TLS、没有限流;只做了简单密钥鉴权。进程崩溃由 systemd 自动拉起(3 s 内恢复,重新加载两个 context 不到 1 s);设备重启后自动启动。
+- 若 NPU 被其他进程占满或 DSP 子系统重启(SSR),推理会返回 `500 inference_failed`,重启服务即可(`systemctl restart unifyclip-api`)。
+- `GET /v1/info` 的 `engine` 字段可查看常驻引擎状态(context 加载耗时、累计调用数、平均 NPU 执行耗时)。
+- 冒烟 + 压测脚本:`python3 tests/smoke_test.py --base http://HOST:8080 --images cat.jpg dog.jpg car.jpg`。

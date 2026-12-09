@@ -128,6 +128,9 @@ STD = (68.5, 66.63, 70.32)
 _LUT = [[(v - MEAN[c]) / STD[c] for v in range(256)] for c in range(3)]
 
 
+FAST_NORM = None  # optional hook: fn(raw_rgb_bytes, MEAN, STD) -> float32 bytes (set by the resident API server)
+
+
 def prep_image(path, size=224):
     """letterbox (centred, pad 0) -> RGB -> (x-mean)/std -> float32 NHWC bytes"""
     from PIL import Image
@@ -139,6 +142,8 @@ def prep_image(path, size=224):
     canvas = Image.new("RGB", (size, size), (0, 0, 0))
     canvas.paste(im, ((size - nw) // 2, (size - nh) // 2))
     raw = canvas.tobytes()
+    if FAST_NORM is not None and sys.byteorder == "little":
+        return FAST_NORM(raw, MEAN, STD)
     out = array.array("f", [0.0]) * (size * size * 3)
     for c in range(3):
         lut = _LUT[c]

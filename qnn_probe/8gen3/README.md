@@ -33,8 +33,9 @@
 - 预处理(居中 letterbox、填充 0)和 attention_mask(到第一个 EOT 为 1)仍是沿用 x86 阶段的**假设**,固件的真实规则未知。
 - 运行时用的是设备上已有的 QAIRT 2.52 后端库(`/data/local/tmp/yolo26/q252/lib`、`.../skel`)和 2.36 版 `qnn-net-run` 前端;
   binary 由 2.38 生成。库文件属于 Qualcomm SDK,未放进仓库。
-- 设备是 Linux(qti-distro,glibc 2.27)而不是标准 Android,所以没用 `adb`、`build_android.sh`;而且沙箱里没有 QNN 头文件,
-  **C++ 的 `qnn_clip_probe` 没有在设备上编译/运行过**,真机测试用的是设备自带的 `qnn-net-run`。
+- 设备是 Linux(qti-distro,glibc 2.35)而不是标准 Android,所以没用 `adb`、`build_android.sh`。
+  常驻库 `native/libunifyclip_qnn.so` 是在 x86 机器上用 `aarch64-linux-gnu-g++` 交叉编译的,头文件来自 Qualcomm 官方仓库
+  `qualcomm/geniex-qairt-plugin`(`qnn-api/include`,SDK 2.45),已在这台设备上对 2.52 运行库实测通过。
 
 ## 文件
 
@@ -44,6 +45,12 @@ run_8gen3.sh            设置环境变量的包装脚本(路径按本设备写�
 bpe_simple_vocab_16e6.txt.gz   CLIP BPE 词表(openai/CLIP,MIT)
 run_text_netrun.sh / run_vision_netrun.sh / bench.sh   直接用 qnn-net-run 的最小复现脚本
 results/                真机日志、输出向量(*_8gen3.f32)、输入列表
+native/unifyclip_qnn.cpp   常驻 QNN 运行时(C++ → libunifyclip_qnn.so,backend/device/context 只加载一次)
+native/libunifyclip_qnn.so 编好的 aarch64 库;native/build_native.sh 可重新交叉编译
+unifyclip_resident.py   ctypes 封装:Engine.run(model, samples)
+api/                    HTTP API:server.py、run_api.sh、API.md(接口文档)
+service.sh / unifyclip-api.service   systemd 安装(开机自启、崩溃重启)
+tests/smoke_test.py     接口冒烟 + 延迟压测
 ```
 
 ## 用法(在设备上)
@@ -60,8 +67,9 @@ export PYTHONPATH=/data/local/tmp/vlproxy/pylibs        # 提供 Pillow
 ./run_8gen3.sh image cat.jpg --out img.json
 ```
 
-这个 Python 封装每次调用都会启动一次 `qnn-net-run`(含加载 context,实测 text ≈ 0.7 s、vision ≈ 1.6 s 的 wall time),
-适合验证和离线批处理;要做常驻低延迟服务,应该直接用 QNN C API 在进程内加载一次 context(参见上级目录的 `src/qnn_clip_probe.cpp`)。
+这个 CLI 每次调用都会启动一次 `qnn-net-run`(含加载 context,实测 text ≈ 0.7 s、vision ≈ 1.6 s 的 wall time),
+适合验证和离线批处理。**要低延迟请用常驻的 HTTP 服务**(见下):它在进程内通过 QNN C API 只加载一次 context(`native/unifyclip_qnn.cpp`),
+文本 ≈ 5 ms、单图 ≈ 80 ms(含 JPEG 解码 + 预处理)。
 单次 `qnn-net-run` 可以批量处理多个输入(`--input_list` 多行),脚本已经这样做。
 
 内存:视觉模型约 600 MB,文本约 250 MB 的 context binary;测试时为腾出内存暂停了设备上的 llama-server / vl-proxy,测完已恢复。
@@ -69,4 +77,10 @@ export PYTHONPATH=/data/local/tmp/vlproxy/pylibs        # 提供 Pillow
 
 ## HTTP API
 
-设备上的 HTTP 接口(嵌入 / 图文匹配 / 零样本分类)见 [`api/API.md`](api/API.md),服务代码为 `api/server.py`,用 `api/run_api.sh` 启动。
+设备上的 HTTP 接口(嵌入 / 图文匹配 / 零样本分类)见 [`api/API.md`](api/API.md),服务代码为 `api/server.py`。
+QNN 常驻、监听 `0.0.0.0:8080`(不限 IP),`./service.sh install` 装成 systemd 服务后开机自启、崩溃自动重启。
+
+```bash
+curl http://<设备IP>:8080/v1/embeddings/text -H 'Content-Type: application/json' -d '{"texts":["a photo of a cat"]}'
+curl http://<设备IP>:8080/v1/embeddings/image -H 'Content-Type: image/jpeg' --data-binary @cat.jpg
+```

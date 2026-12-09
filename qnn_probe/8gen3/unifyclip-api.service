@@ -1,0 +1,20 @@
+[Unit]
+Description=UniFi CLIP NPU API (resident QNN contexts, Snapdragon 8 Gen 3 / HTP v75)
+After=network-online.target cdsprpcd.service adsprpcd.service
+Wants=network-online.target
+
+[Service]
+Type=simple
+WorkingDirectory=/data/local/tmp/unifyclip/8gen3/api
+ExecStart=/data/local/tmp/unifyclip/8gen3/api/run_api.sh
+Environment=UNIFYCLIP_API_HOST=0.0.0.0
+Environment=UNIFYCLIP_API_PORT=8080
+Environment=UNIFYCLIP_ENGINE=resident
+Restart=always
+RestartSec=3
+StartLimitIntervalSec=0
+StandardOutput=append:/data/local/tmp/unifyclip/8gen3/api/api.log
+StandardError=append:/data/local/tmp/unifyclip/8gen3/api/api.log
+
+[Install]
+WantedBy=multi-user.target
